@@ -3,7 +3,7 @@ const PropertyModel = require("../models/PropertyModel");
 const RentalReqModel = require("../models/rentalRequestModel");
 const { isValid, isValidObjectId } = require("../utils/validator");
 
-const MODEL_NAME = "gemini-3.6-flash";
+const MODEL_NAME = "gemini-3.5-flash-lite";
 
 const parsedJSON = (text) => {
   let cleaned = text

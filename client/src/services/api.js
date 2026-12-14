@@ -17,7 +17,9 @@ api.interceptors.request.use(
   },
 );
 
+const baseUrl = (api.defaults.baseURL || "").replace(/\/+$/, "");
+
 export const imageUrl = (filename) =>
-  filename ? `${api.defaults.baseURL}/uploads/${filename}` : "";
+  filename ? `${baseUrl}/uploads/${filename}` : "";
 
 export default api;
