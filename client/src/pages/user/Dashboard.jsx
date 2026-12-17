@@ -6,7 +6,6 @@ import {
   FiCheckCircle,
   FiMapPin,
   FiSearch,
-  FiZap,
 } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import api from "../../services/api";
@@ -111,12 +110,12 @@ const Dashboard = () => {
                 </span>
               </Link>
               <Link
-                to="/user/recommended"
+                to="/user/requests"
                 className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-indigo-500/50"
               >
-                <FiZap className="text-indigo-400" />
+                <FiFileText className="text-indigo-400" />
                 <span className="text-sm font-medium">
-                  See AI recommendations
+                  Track my requests
                 </span>
               </Link>
             </div>

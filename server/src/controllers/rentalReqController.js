@@ -238,6 +238,42 @@ const rejectRequest = async (req, res) => {
   }
 };
 
+// Withdraw Pending Rental Request (User)
+const withdrawRequest = async (req, res) => {
+  try {
+    let requestId = req.params.id;
+    if (!isValidObjectId(requestId)) {
+      return res.status(400).json({ msg: "Invalid Request Id" });
+    }
+
+    const rentalReq = await RentalRequestModel.findById(requestId);
+    if (!rentalReq) {
+      return res.status(404).json({ msg: "Rental Request Not Found" });
+    }
+
+    if (rentalReq.userId.toString() !== req.userId.toString()) {
+      return res
+        .status(403)
+        .json({ msg: "You can only withdraw your own rental request." });
+    }
+
+    if (rentalReq.status !== "pending") {
+      return res
+        .status(400)
+        .json({ msg: "Only pending requests can be withdrawn" });
+    }
+
+    await RentalRequestModel.findByIdAndDelete(requestId);
+
+    return res
+      .status(200)
+      .json({ msg: "Rental Request Withdrawn Successfully" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ msg: "Internal Server Error" });
+  }
+};
+
 module.exports = {
   sendRentalRequest,
   getMyRentalReq,
@@ -245,4 +281,5 @@ module.exports = {
   getReqForMyProperties,
   approveRequest,
   rejectRequest,
+  withdrawRequest,
 };

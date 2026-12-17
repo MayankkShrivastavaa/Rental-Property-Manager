@@ -1,15 +1,15 @@
-# AI Property Rental Manager
+# PropertyMate — AI Property Rental Manager
 
-A full-stack **MERN + Google Gemini AI** property rental platform with dedicated portals for **Renters**, **Property Owners**, and **Admins**. Built to streamline property discovery, listing creation, rental request workflows, and platform analytics with AI-powered assistance.
+**PropertyMate** is a full-stack **MERN + Google Gemini AI** property rental platform with dedicated portals for **Renters**, **Property Owners**, and **Admins**. Built to streamline property discovery, listing creation, rental request workflows, and platform analytics with AI-powered assistance.
 
 ---
 
 ## Key Highlights
 
 - **Three Role-Based Portals**: Isolated dashboards, route guards, and workflows for Renters (`user`), Owners (`owner`), and Administrators (`admin`).
-- **Google Gemini AI Integration**: Natural-language search filter extraction, automated property descriptions, one-click listing summaries, and personalized recommendations.
-- **End-to-End Rental Workflow**: Browse with debounced search/filters and pagination, submit rental requests, and approve/reject applicants (auto-marking properties as `rented` and rejecting competing pending requests).
-- **Multi-Image Property Management**: Upload up to 5 images per listing, switch through gallery thumbnails, and edit or remove existing images.
+- **Google Gemini AI Integration**: Natural-language search filter extraction, automated property descriptions, and one-click listing summaries.
+- **End-to-End Rental Workflow**: Browse with debounced search/filters and pagination, submit or withdraw pending rental requests, and approve/reject applicants (auto-marking properties as `rented` and rejecting competing pending requests).
+- **Multi-Image Property Management**: Upload up to 5 images per listing, browse interactive thumbnail galleries, and edit or remove existing images.
 
 ---
 
@@ -27,11 +27,10 @@ A full-stack **MERN + Google Gemini AI** property rental platform with dedicated
 ## Role-Based Features
 
 ### Renter (`user`)
-- **Dashboard**: View available property counts, request statistics, latest listings, and recent request statuses.
+- **Dashboard**: View available property counts, request statistics, latest listings, recent request statuses, and quick links to browse properties or track requests.
 - **Smart Browse & Search**: Filter by keyword (title/location), category, and price range with pagination, or describe requirements in plain English (*"2BHK near Andheri under 20000"*) using AI.
-- **Property Details**: View multi-image galleries, owner contact details, generate a concise AI summary, and send rental requests with an optional message.
-- **AI Recommendations**: Personalized property matches generated from past rental request history.
-- **My Requests**: Track `pending`, `approved`, and `rejected` applications.
+- **Property Details**: View multi-image thumbnail galleries, owner contact details, generate a concise AI summary, and send rental requests with an optional message.
+- **My Requests**: Track `pending`, `approved`, and `rejected` applications, and withdraw `pending` requests anytime.
 
 ### Property Owner (`owner`)
 - **Owner Dashboard**: Track owned properties (`available`, `rented`) and incoming pending requests.
@@ -54,7 +53,7 @@ A full-stack **MERN + Google Gemini AI** property rental platform with dedicated
 | **Description Generator** | `POST /ai/generate-description` | Owner | Generates a 60–100 word rental listing description from property attributes |
 | **Listing Summary** | `GET /ai/summary/:id` | Authenticated | Summarizes a property description into a short ≤20-word sentence |
 | **Requirement Analysis** | `POST /ai/analyse-requirement` | User | Extracts structured filters (`location`, `minPrice`, `maxPrice`, `bedrooms`, `bathrooms`, `categoryHint`) from natural language |
-| **Recommendations** | `GET /ai/recommend` | User | Suggests up to 5 available properties based on the user's past rental requests |
+| **Recommendations** | `GET /ai/recommend` | User | Suggests up to 5 available properties based on past rental request history |
 
 ---
 
@@ -63,11 +62,12 @@ A full-stack **MERN + Google Gemini AI** property rental platform with dedicated
 ```text
 AI-Property-Rental-Manager/
 ├── client/                         # React + Vite frontend
+│   ├── public/                     # Custom PropertyMate SVG favicon
 │   ├── src/
-│   │   ├── components/             # Shared UI (Navbar)
+│   │   ├── components/             # Shared UI (Navbar, Logo)
 │   │   ├── pages/
 │   │   │   ├── admin/              # AdminDashboard, Analytics, Categories, Properties, Users
-│   │   │   ├── auth/               # Login (with password toggle & demo quick-fill), Signup
+│   │   │   ├── auth/               # Login (password toggle & demo quick-fill), Signup
 │   │   │   ├── owner/              # OwnerDashboard, MyProperties, PropertyForm, Requests
 │   │   │   ├── shared/             # Profile
 │   │   │   └── user/               # Dashboard, Properties, PropertyDetails, Recommended, MyRequests
@@ -84,7 +84,7 @@ AI-Property-Rental-Manager/
     │   ├── routes/                 # Express route definitions
     │   ├── uploads/                # Local image storage served at /uploads
     │   ├── utils/                  # Input & ObjectId validators
-    │   ├── seed.js                 # Database seeder with realistic sample data
+    │   ├── seed.js                 # Database seeder with sample data
     │   └── server.js               # App entry point
     └── package.json
 ```
@@ -170,7 +170,7 @@ The Login page includes a collapsible **"Try a Demo Account"** quick-fill panel 
 | `/users` | Signup, login, profile CRUD, admin user management |
 | `/categories` | Category listing and admin CRUD |
 | `/properties` | Property CRUD, owner listings, paginated search & filters |
-| `/rental-requests` | Send/track requests, owner approval & rejection |
+| `/rental-requests` | Send, track, withdraw pending requests, owner approval & rejection |
 | `/ai` | Gemini AI description, summary, requirement parsing, recommendations |
 | `/admin` | Platform stats, all properties, all rental requests |
 | `/uploads` | Static serving of uploaded property & profile images |

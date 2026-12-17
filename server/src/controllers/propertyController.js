@@ -248,6 +248,27 @@ const updateProperty = async (req, res) => {
       const newImages = req.files.map((file) => file.filename);
 
       propertyData.images = [...(property.images || []), ...newImages];
+    } else if (propertyData.existingImages !== undefined) {
+      propertyData.images = [];
+    }
+
+    if (propertyData.existingImages !== undefined) {
+      try {
+        const parsedImages = JSON.parse(propertyData.existingImages);
+        if (Array.isArray(parsedImages)) {
+          const keptImages = parsedImages.filter((img) =>
+            (property.images || []).includes(img),
+          );
+          const uploadedImages =
+            req.files && req.files.length > 0
+              ? req.files.map((file) => file.filename)
+              : [];
+          propertyData.images = [...keptImages, ...uploadedImages];
+        }
+      } catch {
+        return res.status(400).json({ msg: "Invalid existingImages format" });
+      }
+      delete propertyData.existingImages;
     }
 
     let updatedPropertyData = await PropertyModel.findByIdAndUpdate(

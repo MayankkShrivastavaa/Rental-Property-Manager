@@ -15,6 +15,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { toast } from "react-toastify";
+import Logo from "./Logo";
 
 const navLinksByRole = {
   user: [
@@ -67,13 +68,11 @@ const Navbar = () => {
           to={navLinks[0]?.path || "/"}
           className="flex items-center gap-3"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-sm font-bold shadow-lg shadow-indigo-500/20">
-            PR
-          </div>
+          <Logo />
 
           <div className="hidden sm:block">
             <h1 className="text-sm font-bold text-white">
-              Property Rental Manager
+              PropertyMate
             </h1>
 
             <p className="text-[10px] text-slate-500 capitalize">

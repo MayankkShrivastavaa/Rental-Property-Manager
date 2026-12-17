@@ -17,6 +17,7 @@ const PropertyDetails = () => {
   const { id } = useParams();
 
   const [property, setProperty] = useState(null);
+  const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -33,6 +34,7 @@ const PropertyDetails = () => {
       setLoading(true);
       const res = await api.get(`/properties/get-property/${id}`);
       setProperty(res.data.property);
+      setActiveImage(0);
     } catch (error) {
       toast.error(error.response?.data?.msg || "Failed to load property");
     } finally {
@@ -95,9 +97,9 @@ const PropertyDetails = () => {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Image */}
         <div className="flex h-72 items-center justify-center overflow-hidden rounded-2xl bg-slate-800 text-slate-600 sm:h-96">
-          {property.images?.[0] ? (
+          {property.images?.[activeImage] ? (
             <img
-              src={imageUrl(property.images[0])}
+              src={imageUrl(property.images[activeImage])}
               alt={property.title}
               className="h-full w-full object-cover"
             />
@@ -105,6 +107,29 @@ const PropertyDetails = () => {
             <FiHome size={48} />
           )}
         </div>
+
+        {property.images?.length > 1 && (
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            {property.images.map((img, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setActiveImage(i)}
+                className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                  activeImage === i
+                    ? "border-indigo-500"
+                    : "border-slate-800 opacity-60 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={imageUrl(img)}
+                  alt={`${property.title} ${i + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Left: Details */}

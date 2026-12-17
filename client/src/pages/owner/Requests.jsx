@@ -1,6 +1,8 @@
 import {
   FiMapPin,
   FiUser,
+  FiMail,
+  FiPhone,
   FiCheck,
   FiX,
   FiClock,
@@ -22,8 +24,11 @@ const statusStyles = {
   rejected: { text: "text-red-400", bg: "bg-red-500/10", Icon: FiXCircle },
 };
 
+const tabs = ["all", "pending", "approved", "rejected"];
+
 const Requests = () => {
   const [requests, setRequests] = useState([]);
+  const [activeTab, setActiveTab] = useState("all");
   const [loading, setLoading] = useState(true);
   const [actingOn, setActingOn] = useState(null);
 
@@ -61,6 +66,11 @@ const Requests = () => {
     }
   };
 
+  const filteredRequests =
+    activeTab === "all"
+      ? requests
+      : requests.filter((r) => r.status === activeTab);
+
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       <Navbar />
@@ -71,17 +81,33 @@ const Requests = () => {
           Requests from users interested in your properties.
         </p>
 
+        <div className="mt-6 flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`rounded-xl px-4 py-2 text-sm font-medium capitalize transition ${
+                activeTab === tab
+                  ? "bg-indigo-600 text-white"
+                  : "border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
         {loading ? (
           <p className="mt-10 text-center text-sm text-slate-500">
             Loading requests...
           </p>
-        ) : requests.length === 0 ? (
+        ) : filteredRequests.length === 0 ? (
           <p className="mt-10 text-center text-sm text-slate-500">
-            No rental requests yet.
+            No {activeTab === "all" ? "" : activeTab} rental requests yet.
           </p>
         ) : (
           <div className="mt-6 space-y-3">
-            {requests.map((req) => {
+            {filteredRequests.map((req) => {
               const { text, bg, Icon } = statusStyles[req.status];
               const isActing = actingOn === req._id;
 
@@ -107,9 +133,23 @@ const Requests = () => {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2 border-t border-slate-800 pt-3 text-sm text-slate-300">
-                    <FiUser size={14} className="text-slate-500" />
-                    {req.userId?.fullName}
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-800 pt-3 text-sm text-slate-300">
+                    <span className="flex items-center gap-2">
+                      <FiUser size={14} className="text-slate-500" />
+                      {req.userId?.fullName}
+                    </span>
+                    {req.userId?.email && (
+                      <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <FiMail size={12} className="text-slate-500" />
+                        {req.userId.email}
+                      </span>
+                    )}
+                    {req.userId?.phone && (
+                      <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <FiPhone size={12} className="text-slate-500" />
+                        {req.userId.phone}
+                      </span>
+                    )}
                   </div>
 
                   {req.message && (

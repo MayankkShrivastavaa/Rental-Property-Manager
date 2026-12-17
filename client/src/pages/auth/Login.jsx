@@ -1,8 +1,17 @@
 import { Link, useNavigate } from "react-router-dom";
-import { FiMail, FiLock, FiArrowRight } from "react-icons/fi";
+import {
+  FiMail,
+  FiLock,
+  FiArrowRight,
+  FiEye,
+  FiEyeOff,
+  FiChevronDown,
+  FiChevronUp,
+} from "react-icons/fi";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../services/api";
+import Logo from "../../components/Logo";
 
 const dashBoardByRole = {
   user: "/user/dashboard",
@@ -10,11 +19,19 @@ const dashBoardByRole = {
   admin: "/admin-dashboard",
 };
 
+const demoAccounts = [
+  { role: "Renter", email: "aarav.user@rental.com", password: "Aarav@123" },
+  { role: "Owner", email: "rajesh.owner@rental.com", password: "Rajesh@123" },
+  { role: "Admin", email: "admin@rental.com", password: "Siddharth@123" },
+];
+
 const Login = () => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -66,12 +83,10 @@ const Login = () => {
           <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16">
             <div>
               <div className="mb-8 flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold backdrop-blur-xl">
-                  PR
-                </div>
+                <Logo size="lg" />
 
                 <div>
-                  <h2 className="text-lg font-bold">Property Rental Manager</h2>
+                  <h2 className="text-lg font-bold">PropertyMate</h2>
                   <p className="text-xs text-white/60">Find. Rent. Manage.</p>
                 </div>
               </div>
@@ -119,12 +134,10 @@ const Login = () => {
           <div className="w-full max-w-md">
             {/* Mobile Logo */}
             <div className="mb-10 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 font-bold">
-                PR
-              </div>
+              <Logo size="lg" />
 
               <div>
-                <h2 className="font-bold">Property Rental Manager</h2>
+                <h2 className="font-bold">PropertyMate</h2>
                 <p className="text-xs text-slate-500">Find. Rent. Manage.</p>
               </div>
             </div>
@@ -176,13 +189,21 @@ const Login = () => {
                   <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
 
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    className="w-full rounded-2xl border border-slate-800 bg-slate-900/70 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                    className="w-full rounded-2xl border border-slate-800 bg-slate-900/70 py-3.5 pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
                     value={formData.password}
                     name="password"
                     onChange={changeHandler}
                   />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
+                  >
+                    {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+                  </button>
                 </div>
               </div>
 
@@ -198,6 +219,42 @@ const Login = () => {
                 )}
               </button>
             </form>
+
+            {/* Demo Account Quick-Fill */}
+            <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/50">
+              <button
+                type="button"
+                onClick={() => setShowDemo((prev) => !prev)}
+                className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-slate-400 transition hover:text-slate-200"
+              >
+                <span>Try a Demo Account</span>
+                {showDemo ? (
+                  <FiChevronUp size={15} />
+                ) : (
+                  <FiChevronDown size={15} />
+                )}
+              </button>
+
+              {showDemo && (
+                <div className="grid grid-cols-3 gap-2 border-t border-slate-800 p-3">
+                  {demoAccounts.map((acc) => (
+                    <button
+                      key={acc.role}
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          email: acc.email,
+                          password: acc.password,
+                        })
+                      }
+                      className="rounded-xl border border-slate-800 bg-slate-950 py-2 text-xs font-medium text-slate-300 transition hover:border-indigo-500/50 hover:text-indigo-300"
+                    >
+                      {acc.role}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Divider */}
             <div className="my-8 flex items-center gap-4">

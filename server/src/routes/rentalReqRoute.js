@@ -7,6 +7,7 @@ const {
   getReqForMyProperties,
   approveRequest,
   rejectRequest,
+  withdrawRequest,
 } = require("../controllers/rentalReqController");
 
 const { authentication, authorization } = require("../middlewares/auth");
@@ -27,6 +28,13 @@ router.get(
 );
 
 router.get("/track/:id", authentication, authorization("user"), trackRentalReq);
+
+router.delete(
+  "/withdraw/:id",
+  authentication,
+  authorization("user"),
+  withdrawRequest,
+);
 
 // Owner Routes
 router.get(

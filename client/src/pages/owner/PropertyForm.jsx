@@ -21,6 +21,7 @@ const PropertyForm = () => {
     bathRooms: "",
     area: "",
     description: "",
+    status: "available",
   });
 
   const [newImages, setNewImages] = useState([]);
@@ -52,6 +53,7 @@ const PropertyForm = () => {
           bathRooms: p.bathRooms ?? "",
           area: p.area ?? "",
           description: p.description || "",
+          status: p.status || "available",
         });
         setExistingImages(p.images || []);
       } catch (error) {
@@ -76,6 +78,10 @@ const PropertyForm = () => {
     }
 
     setNewImages((prev) => [...prev, ...files]);
+  };
+
+  const removeExistingImage = (index) => {
+    setExistingImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const removeNewImage = (index) => {
@@ -138,8 +144,12 @@ const PropertyForm = () => {
 
       const data = new FormData();
       Object.entries(formData).forEach(([key, value]) => {
+        if (!isEditMode && key === "status") return;
         data.append(key, value);
       });
+      if (isEditMode) {
+        data.append("existingImages", JSON.stringify(existingImages));
+      }
       newImages.forEach((file) => data.append("images", file));
 
       let res;
@@ -291,6 +301,25 @@ const PropertyForm = () => {
             </div>
           </div>
 
+          {/* Status (Edit mode only) */}
+          {isEditMode && (
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Listing Status
+              </label>
+              <select
+                name="status"
+                value={formData.status}
+                onChange={changeHandler}
+                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-300 outline-none focus:border-indigo-500"
+              >
+                <option value="available">Available</option>
+                <option value="rented">Rented</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          )}
+
           {/* Description */}
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -345,13 +374,20 @@ const PropertyForm = () => {
                 {existingImages.map((img, i) => (
                   <div
                     key={`existing-${i}`}
-                    className="h-16 w-16 overflow-hidden rounded-lg bg-slate-800"
+                    className="relative h-16 w-16 overflow-hidden rounded-lg bg-slate-800"
                   >
                     <img
                       src={imageUrl(img)}
                       alt="Existing"
                       className="h-full w-full object-cover"
                     />
+                    <button
+                      type="button"
+                      onClick={() => removeExistingImage(i)}
+                      className="absolute right-1 top-1 rounded-full bg-black/60 p-0.5"
+                    >
+                      <FiX size={10} />
+                    </button>
                   </div>
                 ))}
 

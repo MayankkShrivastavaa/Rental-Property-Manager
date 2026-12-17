@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../services/api";
+import Logo from "../../components/Logo";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -115,12 +116,10 @@ const Register = () => {
 
           <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 font-bold backdrop-blur-xl">
-                PR
-              </div>
+              <Logo size="lg" />
 
               <div>
-                <h2 className="font-bold">Property Rental Manager</h2>
+                <h2 className="font-bold">PropertyMate</h2>
                 <p className="text-xs text-white/60">Find. Rent. Manage.</p>
               </div>
             </div>
@@ -150,12 +149,10 @@ const Register = () => {
           <div className="w-full max-w-md">
             {/* Mobile Logo */}
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 font-bold">
-                PR
-              </div>
+              <Logo size="lg" />
 
               <div>
-                <h2 className="font-bold">Property Rental Manager</h2>
+                <h2 className="font-bold">PropertyMate</h2>
                 <p className="text-xs text-slate-500">Find. Rent. Manage.</p>
               </div>
             </div>

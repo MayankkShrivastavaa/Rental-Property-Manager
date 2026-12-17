@@ -1,4 +1,10 @@
-import { FiMapPin, FiClock, FiCheckCircle, FiXCircle } from "react-icons/fi";
+import {
+  FiMapPin,
+  FiClock,
+  FiCheckCircle,
+  FiXCircle,
+  FiTrash2,
+} from "react-icons/fi";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import api from "../../services/api";
@@ -17,6 +23,7 @@ const statusStyles = {
 const MyRequests = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [withdrawingId, setWithdrawingId] = useState(null);
 
   useEffect(() => {
     fetchRequests();
@@ -34,6 +41,24 @@ const MyRequests = () => {
       setRequests([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const withdrawRequest = async (requestId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to withdraw this rental request?",
+    );
+    if (!confirmed) return;
+
+    try {
+      setWithdrawingId(requestId);
+      const res = await api.delete(`/rental-requests/withdraw/${requestId}`);
+      toast.success(res.data.msg || "Rental Request Withdrawn Successfully");
+      setRequests((prev) => prev.filter((r) => r._id !== requestId));
+    } catch (error) {
+      toast.error(error.response?.data?.msg || "Failed to withdraw request");
+    } finally {
+      setWithdrawingId(null);
     }
   };
 
@@ -59,6 +84,7 @@ const MyRequests = () => {
           <div className="mt-6 space-y-3">
             {requests.map((req) => {
               const { text, bg, Icon } = statusStyles[req.status];
+              const isWithdrawing = withdrawingId === req._id;
 
               return (
                 <div
@@ -76,12 +102,25 @@ const MyRequests = () => {
                     </p>
                   </div>
 
-                  <span
-                    className={`flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium capitalize ${bg} ${text}`}
-                  >
-                    <Icon size={13} />
-                    {req.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium capitalize ${bg} ${text}`}
+                    >
+                      <Icon size={13} />
+                      {req.status}
+                    </span>
+
+                    {req.status === "pending" && (
+                      <button
+                        onClick={() => withdrawRequest(req._id)}
+                        disabled={isWithdrawing}
+                        className="flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-1.5 text-xs font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-60"
+                      >
+                        <FiTrash2 size={13} />
+                        {isWithdrawing ? "Withdrawing..." : "Withdraw"}
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
